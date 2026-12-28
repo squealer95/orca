@@ -38,6 +38,7 @@ import type {
 } from './restored-editor-owner'
 
 export type OpenFileOptions = {
+  onTabShown?: (tabId: string) => void
   placementWorkspaceId?: string
   executionHostId?: ExecutionHostId
   preview?: boolean

@@ -1,3 +1,12 @@
+import {
+  canMoveBetweenWindows,
+  isTabWindow,
+  splitWindowsElsewhere,
+  selectInOwnerWindow,
+  workspaceRefForRenderer
+} from '@/lib/workspace/ownership/window-ownership-client'
+import { moveNamedTabToNewWindow } from '@/lib/workspace/ownership/move-active-tab-to-new-window'
+import { afterPendingTab } from '@/runtime/workspace-layout/intents/layout-owner-pending-tabs'
 import { resolveOwnerOfRoute } from '../../workspace/ownership/resolve-owner'
 import { useMemo } from 'react'
 import { useShallow } from '@/store/shallow'
@@ -135,6 +144,16 @@ export async function openGitGraph(
   }
   const state = useAppStore.getState()
   const id = `${worktreeId}::git-graph`
+  const host = scope.route.executionHostId
+  const detach = canMoveBetweenWindows() && !isTabWindow()
+  if (
+    detach &&
+    splitWindowsElsewhere(placementWorkspaceId, host).some((win) => win.tabIds.includes(id))
+  ) {
+    selectInOwnerWindow(workspaceRefForRenderer(placementWorkspaceId, host), id)
+    return
+  }
+  const moveGraph = (tabId: string) => moveNamedTabToNewWindow(placementWorkspaceId, tabId)
   const label = translate('gitGraph.title', 'Git Graph')
   const existing = state.openFiles.find((file) => file.id === id)
   if (existing) {
@@ -147,7 +166,7 @@ export async function openGitGraph(
       ) ?? false
     const targetGroupId = placementHasTab ? undefined : resolveTargetGroupId?.()
     // Why: the resolver may create the split group, so read state after it runs.
-    openWorkspaceEditorItem(
+    const graphTab = openWorkspaceEditorItem(
       useAppStore.getState(),
       id,
       placementWorkspaceId,
@@ -156,8 +175,16 @@ export async function openGitGraph(
       undefined,
       targetGroupId
     )
+    if (detach && !targetGroupId) {
+      afterPendingTab(graphTab, (shown) => {
+        if (shown) {
+          moveGraph(shown)
+        }
+      })
+    }
     return
   }
+  const targetGroupId = resolveTargetGroupId?.()
   state.openFile(
     {
       filePath: id,
@@ -171,6 +198,12 @@ export async function openGitGraph(
       },
       mode: 'git-graph'
     },
-    { reopenId: id, preview: false, targetGroupId: resolveTargetGroupId?.(), placementWorkspaceId }
+    {
+      reopenId: id,
+      preview: false,
+      targetGroupId,
+      placementWorkspaceId,
+      onTabShown: detach && !targetGroupId ? moveGraph : undefined
+    }
   )
 }

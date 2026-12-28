@@ -134,6 +134,9 @@ export function createOpenFileAction(
       settled.result = view
         ? { fileId: scratch.editorItemFileId, viewStateId: view.id, groupId: view.groupId }
         : null
+      if (view) {
+        options?.onTabShown?.(view.id)
+      }
       onShown?.(settled.result)
     })
     // A tab main has yet to draw: the view the window proposed, shown once its frame is in.

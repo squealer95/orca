@@ -1,3 +1,5 @@
+import { isTabWindow } from '@/lib/workspace/ownership/window-ownership-identity'
+import { appStoreActions } from '@/store/actions'
 import { getGitGraphViewport, setGitGraphViewport } from './git-graph-tab-controllers'
 import { useGitCommitActionsSupport } from '@/runtime/source-control/git/git-commit-actions-capability'
 import {
@@ -34,6 +36,12 @@ export function GitGraphTab({ worktreeId, tabId }: { worktreeId: string; tabId: 
     editorTabWorkspace(unifiedTabsByWorktree, tabId)
   )
   const intlLocale = useIntlLocale()
+  useEffect(() => {
+    if (isTabWindow()) {
+      appStoreActions.setRightSidebarTab('source-control')
+      appStoreActions.setRightSidebarOpen(true)
+    }
+  }, [tabId])
   const history = useGitGraphHistory(worktreeId)
   const { result, scope, selectedId, revealId, controller, loading } = history
   const commitActionSupport = useGitCommitActionsSupport(

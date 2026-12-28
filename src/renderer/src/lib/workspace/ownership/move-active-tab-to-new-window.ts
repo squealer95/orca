@@ -4,8 +4,12 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { getResolvedExecutionHostIdForWorktree } from './resolved-worktree-execution-host'
-import { currentWindowKind, workspaceRefForRenderer } from './window-ownership-client'
-import { moveTabToNewWindow } from './tab-window-moves'
+import {
+  currentWindowKind,
+  selectInOwnerWindow,
+  workspaceRefForRenderer
+} from './window-ownership-client'
+import { moveTabToNewWindow, moveTabsToWindow } from './tab-window-moves'
 
 /** Window menu > Move Tab to New Window: pops out the focused group's active tab. */
 export function moveActiveTabToNewWindow(): void {
@@ -35,14 +39,25 @@ export function moveActiveTabToNewWindow(): void {
   moveNamedTabToNewWindow(worktreeId, tabId)
 }
 
-export function moveNamedTabToNewWindow(worktreeId: string, tabId: string): void {
+export function moveNamedTabToNewWindow(
+  worktreeId: string,
+  tabId: string,
+  destination?: string
+): void {
   const state = useAppStore.getState()
   const hostId = getResolvedExecutionHostIdForWorktree(state, worktreeId)
   if (!hostId || !state.unifiedTabsByWorktree[worktreeId]?.some((tab) => tab.id === tabId)) {
     return
   }
-  void moveTabToNewWindow(workspaceRefForRenderer(worktreeId, hostId), tabId)
+  const ref = workspaceRefForRenderer(worktreeId, hostId)
+  const move = destination
+    ? moveTabsToWindow(ref, [tabId], destination)
+    : moveTabToNewWindow(ref, tabId)
+  void move
     .then((result) => {
+      if (destination && result.ok) {
+        selectInOwnerWindow(ref, tabId)
+      }
       if (!result.ok && result.code !== 'commit_failed') {
         toast.error(
           result.code === 'host_outdated'
