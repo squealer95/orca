@@ -21,9 +21,13 @@ export function formatGitHistoryTimestamp(
 }
 
 /** Relative commit age ("2 hours ago") for compact commit rows. */
-export function formatGitHistoryAge(timestamp: number | undefined, intlLocale?: string): string {
+export function formatGitHistoryAge(
+  timestamp: number | undefined,
+  intlLocale?: string,
+  now = Date.now()
+): string {
   if (timestamp == null || !Number.isFinite(timestamp)) {
     return ''
   }
-  return formatUiRelativeTime(timestamp - Date.now(), intlLocale)
+  return formatUiRelativeTime(timestamp - now, intlLocale)
 }

@@ -1,3 +1,5 @@
+import { shouldDetachGitDiff } from '@/lib/workspace/ownership/git-diff-window'
+import { openGitDiffTab } from './open-git-diff-tab'
 import { editorPlacementIntent } from '../tabs/editor-placement-intent'
 import {
   buildEditorActiveResult,
@@ -12,7 +14,6 @@ import { toBranchCompareSnapshot, toCommitCompareSnapshot } from './git-status-r
 import { resolveEditorPreviewIntent } from '../tabs/editor-preview-tab-setting'
 import {
   getReplaceablePreviewFileId,
-  openWorkspaceEditorItem,
   removeEditorStateForReplacedPreview
 } from '../tabs/workspace-editor-item'
 import type { AppStoreGet, AppStoreSet } from '../../../types'
@@ -30,9 +31,10 @@ export function createOpenHistoryDiff(
         contentOwner.runtimeEnvironmentId,
         contentOwner.operationProvenance?.generation.route.executionHostId ?? undefined
       )
+      const detach = shouldDetachGitDiff(options?.targetGroupId)
       const placementId = options?.placementWorkspaceId ?? worktreeId
       const intent = editorPlacementIntent(get, placementId)
-      const isPreview = resolveEditorPreviewIntent(get(), options?.preview)
+      const isPreview = !detach && resolveEditorPreviewIntent(get(), options?.preview)
       let editorItemTargetGroupId = options?.targetGroupId
       set((s) => {
         intent.register(id)
@@ -98,7 +100,8 @@ export function createOpenHistoryDiff(
         }
       })
       intent.finish(() =>
-        openWorkspaceEditorItem(
+        openGitDiffTab(
+          detach,
           get(),
           id,
           placementId,
@@ -118,9 +121,10 @@ export function createOpenHistoryDiff(
         contentOwner.runtimeEnvironmentId,
         contentOwner.operationProvenance?.generation.route.executionHostId ?? undefined
       )
+      const detach = shouldDetachGitDiff(options?.targetGroupId)
       const placementId = options?.placementWorkspaceId ?? worktreeId
       const intent = editorPlacementIntent(get, placementId)
-      const isPreview = resolveEditorPreviewIntent(get(), options?.preview)
+      const isPreview = !detach && resolveEditorPreviewIntent(get(), options?.preview)
       let editorItemTargetGroupId = options?.targetGroupId
       set((s) => {
         intent.register(id)
@@ -186,7 +190,8 @@ export function createOpenHistoryDiff(
         }
       })
       intent.finish(() =>
-        openWorkspaceEditorItem(
+        openGitDiffTab(
+          detach,
           get(),
           id,
           placementId,
