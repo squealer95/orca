@@ -1,3 +1,5 @@
+import { shouldDetachGitDiff } from '@/lib/workspace/ownership/git-diff-window'
+import { openGitDiffTab } from './open-git-diff-tab'
 import { editorPlacementIntent } from '../tabs/editor-placement-intent'
 import {
   buildEditorActiveResult,
@@ -7,7 +9,6 @@ import type { EditorSlice } from '../types/editor-slice'
 import type { OpenFile } from '../types/open-file'
 import { editorOpenOwner, qualifyEditorContentId } from './editor-open-owner'
 import { toBranchCompareSnapshot, toCommitCompareSnapshot } from './git-status-reconciliation'
-import { openWorkspaceEditorItem } from '../tabs/workspace-editor-item'
 import type { GitBranchCompareSummary } from '../../../../../../shared/git/diff/git-diff-compare-types'
 import type { AppStoreGet, AppStoreSet } from '../../../types'
 
@@ -66,6 +67,7 @@ export function createOpenCombinedDiff(
         : uncommittedOnly
           ? 'Uncommitted Changes'
           : 'All Changes'
+      const detach = shouldDetachGitDiff(options?.targetGroupId)
       const placementId = options?.placementWorkspaceId ?? worktreeId
       const intent = editorPlacementIntent(get, placementId)
       const groupId = resolveEditorOpenTargetGroupId(get(), placementId, options?.targetGroupId)
@@ -137,7 +139,7 @@ export function createOpenCombinedDiff(
         }
       })
       intent.finish(() =>
-        openWorkspaceEditorItem(get(), id, placementId, label, 'diff', false, groupId)
+        openGitDiffTab(detach, get(), id, placementId, label, 'diff', false, groupId)
       )
     },
     openBranchAllDiffs: (worktreeId, worktreePath, compare, alternate, options) => {
@@ -148,6 +150,7 @@ export function createOpenCombinedDiff(
         contentOwner.runtimeEnvironmentId,
         contentOwner.operationProvenance?.generation.route.executionHostId ?? undefined
       )
+      const detach = shouldDetachGitDiff(options?.targetGroupId)
       const placementId = options?.placementWorkspaceId ?? worktreeId
       const intent = editorPlacementIntent(get, placementId)
       const groupId = resolveEditorOpenTargetGroupId(get(), placementId, options?.targetGroupId)
@@ -197,7 +200,8 @@ export function createOpenCombinedDiff(
         }
       })
       intent.finish(() =>
-        openWorkspaceEditorItem(
+        openGitDiffTab(
+          detach,
           get(),
           id,
           placementId,
@@ -220,6 +224,7 @@ export function createOpenCombinedDiff(
       const label = subject
         ? `Commit ${commitCompare.compareRef}: ${subject}`
         : `Commit ${commitCompare.compareRef}`
+      const detach = shouldDetachGitDiff(options?.targetGroupId)
       const placementId = options?.placementWorkspaceId ?? worktreeId
       const intent = editorPlacementIntent(get, placementId)
       const groupId = resolveEditorOpenTargetGroupId(get(), placementId, options?.targetGroupId)
@@ -268,7 +273,7 @@ export function createOpenCombinedDiff(
         }
       })
       intent.finish(() =>
-        openWorkspaceEditorItem(get(), id, placementId, label, 'diff', false, groupId)
+        openGitDiffTab(detach, get(), id, placementId, label, 'diff', false, groupId)
       )
     }
   }

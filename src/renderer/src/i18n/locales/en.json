@@ -35821,6 +35821,7 @@
     "rerunUnsuccessful": "Rerun unsuccessful"
   },
   "gitGraph": {
+    "diffWindow": "Open Git diffs in separate windows",
     "copyHash": "Copy commit hash",
     "parents": "Parents",
     "files": "Files",

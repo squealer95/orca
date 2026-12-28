@@ -1,3 +1,4 @@
+import { SourceControlViewModeToggle } from '@/components/right-sidebar/source-control/panel/view-mode-toggle'
 import type { ReactNode } from 'react'
 import { useEffect, useState } from 'react'
 import { Copy } from 'lucide-react'
@@ -27,6 +28,7 @@ export function GitGraphDetails({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const [files, setFiles] = useState<GitHistoryCommitFilesState>({ status: 'loading' })
+  const [tree, setTree] = useState(() => localStorage.getItem('orca.gitGraph.files') !== 'list')
   const loadFiles = actions.loadCommitFiles
   useEffect(() => {
     let live = true
@@ -89,10 +91,22 @@ export function GitGraphDetails({
           </div>
         )}
       </div>
-      <div className="border-t border-border px-4 py-2 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="flex items-center justify-between border-t border-border px-4 py-2 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
         {t('gitGraph.files', 'Files')}
+        <SourceControlViewModeToggle
+          panelActions={{
+            sourceControlViewMode: tree ? 'tree' : 'list',
+            viewModeToggleDisabled: false,
+            onToggleViewMode: () => {
+              localStorage.setItem('orca.gitGraph.files', tree ? 'list' : 'tree')
+              setTree(!tree)
+            }
+          }}
+        />
       </div>
       <GitHistoryCommitFiles
+        key={item.id}
+        tree={tree}
         state={files}
         onOpenFile={(entry, event) => actions.openCommitFile(item, entry, event)}
       />

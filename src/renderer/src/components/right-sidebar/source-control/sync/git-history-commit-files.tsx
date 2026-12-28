@@ -1,4 +1,10 @@
-import { createElement } from 'react'
+import { createElement, useMemo, useState } from 'react'
+import { ChevronDown, ChevronRight, Folder } from 'lucide-react'
+import {
+  buildSourceControlTree,
+  compactSourceControlTree,
+  flattenSourceControlTree
+} from '#shared/source-control/listing/source-control-tree'
 import type React from 'react'
 import { STATUS_COLORS } from '../../../../lib/source-control/paths/git-path-decoration'
 import { STATUS_LABELS } from '../../../../../../shared/git/status/git-status-labels'
@@ -20,9 +26,11 @@ export type GitHistoryCommitFilesState =
   | { status: 'ready'; entries: GitBranchChangeEntry[] }
 
 function CommitFileRow({
+  depth,
   entry,
   onOpen
 }: {
+  depth?: number
   entry: GitBranchChangeEntry
   onOpen: (entry: GitBranchChangeEntry, event: SourceControlRowOpenEvent) => void
 }): React.JSX.Element {
@@ -35,6 +43,7 @@ function CommitFileRow({
     <button
       type="button"
       className="group flex w-full min-w-0 cursor-pointer items-center gap-1 py-1 pl-9 pr-3 text-left text-xs transition-colors hover:bg-accent/40"
+      style={depth === undefined ? undefined : { paddingLeft: 24 + depth * 12 }}
       title={entry.path}
       data-testid="git-history-commit-file"
       onClick={(event) => onOpen(entry, toSourceControlRowOpenEvent(event))}
@@ -49,7 +58,7 @@ function CommitFileRow({
         <span className="min-w-0 truncate text-left text-foreground" dir="rtl">
           <bdi>{fileName}</bdi>
         </span>
-        {dirPath && (
+        {depth === undefined && dirPath && (
           <span
             className="min-w-0 flex-1 truncate text-left text-2xs text-muted-foreground"
             dir="rtl"
@@ -75,13 +84,23 @@ function CommitFileRow({
 }
 
 function CommitFilesBody({
+  tree,
   state,
   onOpenFile
 }: {
+  tree?: boolean
   state: GitHistoryCommitFilesState
   onOpenFile: (entry: GitBranchChangeEntry, event: SourceControlRowOpenEvent) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
+  const roots = useMemo(
+    () =>
+      tree && state.status === 'ready'
+        ? compactSourceControlTree(buildSourceControlTree('commit', state.entries))
+        : null,
+    [tree, state]
+  )
   if (state.status === 'loading') {
     return <div className="h-6" />
   }
@@ -103,6 +122,55 @@ function CommitFilesBody({
     )
   }
 
+  if (roots) {
+    return (
+      <>
+        {flattenSourceControlTree(roots, collapsed).map((node) => {
+          if (node.type === 'file') {
+            return (
+              <CommitFileRow
+                key={node.key}
+                depth={node.depth}
+                entry={node.entry}
+                onOpen={onOpenFile}
+              />
+            )
+          }
+          const expanded = !collapsed.has(node.key)
+          const Arrow = expanded ? ChevronDown : ChevronRight
+          return (
+            <button
+              type="button"
+              key={node.key}
+              title={node.path}
+              aria-expanded={expanded}
+              className="flex w-full items-center gap-1 py-1 pr-3 text-xs text-muted-foreground hover:bg-accent/40"
+              style={{ paddingLeft: 6 + node.depth * 12 }}
+              onClick={() =>
+                setCollapsed((previous) => {
+                  const next = new Set(previous)
+                  if (next.has(node.key)) {
+                    next.delete(node.key)
+                  } else {
+                    next.add(node.key)
+                  }
+                  return next
+                })
+              }
+            >
+              <Arrow className="size-3.5 shrink-0" />
+              <Folder className="size-3.5 shrink-0" />
+              <span className="truncate" dir="rtl">
+                <bdi>{node.name}</bdi>
+              </span>
+              <span className="ml-auto text-2xs">{node.fileCount}</span>
+            </button>
+          )
+        })}
+      </>
+    )
+  }
+
   return (
     <>
       {state.entries.map((entry) => (
@@ -113,11 +181,13 @@ function CommitFilesBody({
 }
 
 export function GitHistoryCommitFiles({
+  tree,
   state,
   author,
   timestamp,
   onOpenFile
 }: {
+  tree?: boolean
   state: GitHistoryCommitFilesState
   author?: string
   timestamp?: number
@@ -130,7 +200,7 @@ export function GitHistoryCommitFiles({
   return (
     <div className="border-l border-border/60 bg-muted/20">
       {meta && <div className="py-1 pl-9 pr-3 text-[11px] text-muted-foreground">{meta}</div>}
-      <CommitFilesBody state={state} onOpenFile={onOpenFile} />
+      <CommitFilesBody tree={tree} state={state} onOpenFile={onOpenFile} />
     </div>
   )
 }

@@ -1,3 +1,5 @@
+import { canMoveBetweenWindows } from '@/lib/workspace/ownership/window-ownership-identity'
+import { preferGitDiffWindow, setGitDiffWindow } from '@/lib/workspace/ownership/git-diff-window'
 import React from 'react'
 import { GitGraph, MessageSquare, MoreHorizontal, RefreshCw, Settings2, Unlink } from 'lucide-react'
 import type { Worktree } from '../../../../../../shared/worktree/types'
@@ -7,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuCheckboxItem,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger
@@ -40,12 +43,19 @@ export function SourceControlHeaderOverflowMenu({
   triggerClassName?: string
 }): React.JSX.Element {
   const t = useTranslate()
+  const [detach, setDetach] = React.useState(preferGitDiffWindow)
   const isCard = useIsSourceControlCard()
   const scopeOwner = useSourceControlScopeOwner()
   const ownerWorktree = worktree ?? (isCard ? scopeOwner?.worktree : undefined)
 
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (open) {
+          setDetach(preferGitDiffWindow())
+        }
+      }}
+    >
       <Tooltip>
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild>
@@ -71,6 +81,17 @@ export function SourceControlHeaderOverflowMenu({
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent align="end" className="min-w-[180px]">
+        {canMoveBetweenWindows() && (
+          <DropdownMenuCheckboxItem
+            checked={detach}
+            onCheckedChange={(value) => {
+              setGitDiffWindow(value)
+              setDetach(value)
+            }}
+          >
+            {t('gitGraph.diffWindow', 'Open Git diffs in separate windows')}
+          </DropdownMenuCheckboxItem>
+        )}
         {panelActions ? (
           <>
             {panelActions.onOpenGitGraph ? (

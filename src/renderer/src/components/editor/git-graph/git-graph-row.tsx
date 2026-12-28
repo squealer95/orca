@@ -1,9 +1,13 @@
+import { useNowSnapshot } from '@/lib/window-activity/use-now'
 import { useLatchedOpen } from '@/app-shell/root-surfaces/use-latched-open'
 import React, { useState } from 'react'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { GitHistoryCommitContextMenu } from '@/components/right-sidebar/source-control/sync/git-history-commit-context-menu'
 import { GitHistoryGraphSvg } from '@/components/right-sidebar/source-control/sync/git-history-graph-svg'
-import { formatGitHistoryTimestamp } from '@/components/right-sidebar/source-control/sync/git-history-format'
+import {
+  formatGitHistoryAge,
+  formatGitHistoryTimestamp
+} from '@/components/right-sidebar/source-control/sync/git-history-format'
 import type { GitHistoryItem } from '../../../../../shared/git/history/git-history-types'
 import { GitGraphCommitActionControls } from './git-graph-commit-action-controls'
 import { GitGraphRefs } from './git-graph-ref-menu'
@@ -42,6 +46,9 @@ export const GitGraphRow = React.memo(function GitGraphRow({
   onOpenCommitDiff,
   onHandleCommitAction
 }: GitGraphRowProps): React.JSX.Element {
+  const age = useNowSnapshot(30_000, (now) =>
+    formatGitHistoryAge(viewModel.historyItem.timestamp, intlLocale, now)
+  )
   const [menuOpen, setMenuOpen] = useState(false)
   const hasOpenedMenu = useLatchedOpen(menuOpen)
   const item = viewModel.historyItem
@@ -90,7 +97,7 @@ export const GitGraphRow = React.memo(function GitGraphRow({
             className="truncate text-2xs text-muted-foreground"
             title={formatGitHistoryTimestamp(item.timestamp, intlLocale)}
           >
-            {formatGitHistoryTimestamp(item.timestamp, intlLocale, 'compact')}
+            {age}
           </span>
         </div>
       </ContextMenuTrigger>

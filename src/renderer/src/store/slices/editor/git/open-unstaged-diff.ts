@@ -1,3 +1,5 @@
+import { shouldDetachGitDiff } from '@/lib/workspace/ownership/git-diff-window'
+import { openGitDiffTab } from './open-git-diff-tab'
 import { editorPlacementIntent } from '../tabs/editor-placement-intent'
 import type { EditorSlice } from '../types/editor-slice'
 import type { OpenFile } from '../types/open-file'
@@ -13,7 +15,6 @@ import {
 import { resolveEditorPreviewIntent } from '../tabs/editor-preview-tab-setting'
 import {
   getReplaceablePreviewFileId,
-  openWorkspaceEditorItem,
   removeEditorStateForReplacedPreview
 } from '../tabs/workspace-editor-item'
 import type { AppStoreGet, AppStoreSet } from '../../../types'
@@ -24,9 +25,10 @@ export function createOpenUnstagedDiff(
 ): Pick<EditorSlice, 'openDiff'> {
   return {
     openDiff: (worktreeId, filePath, relativePath, language, staged, options) => {
+      const detach = shouldDetachGitDiff(options?.targetGroupId, options?.selection)
       const placementId = options?.placementWorkspaceId ?? worktreeId
       const intent = editorPlacementIntent(get, placementId)
-      const isPreview = resolveEditorPreviewIntent(get(), options?.preview)
+      const isPreview = !detach && resolveEditorPreviewIntent(get(), options?.preview)
       const selection = options?.selection
       let editorItemTargetGroupId = options?.targetGroupId
       let editorItemFileId = ''
@@ -119,7 +121,8 @@ export function createOpenUnstagedDiff(
         }
       })
       intent.finish(() =>
-        openWorkspaceEditorItem(
+        openGitDiffTab(
+          detach,
           get(),
           editorItemFileId,
           placementId,

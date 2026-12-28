@@ -32,6 +32,15 @@ export function moveActiveTabToNewWindow(): void {
   if (!tabId || !hostId || isLastInTabWindow || (activeTab && isBotChatTab(activeTab, state))) {
     return
   }
+  moveNamedTabToNewWindow(worktreeId, tabId)
+}
+
+export function moveNamedTabToNewWindow(worktreeId: string, tabId: string): void {
+  const state = useAppStore.getState()
+  const hostId = getResolvedExecutionHostIdForWorktree(state, worktreeId)
+  if (!hostId || !state.unifiedTabsByWorktree[worktreeId]?.some((tab) => tab.id === tabId)) {
+    return
+  }
   void moveTabToNewWindow(workspaceRefForRenderer(worktreeId, hostId), tabId)
     .then((result) => {
       if (!result.ok && result.code !== 'commit_failed') {
