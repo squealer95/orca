@@ -20,6 +20,7 @@ import { loadMoreInView } from './git-graph-viewport-paging'
 import { GitGraphDetails } from './git-graph-details'
 import { useGitGraphWorkspaces } from './git-graph-ref-menu'
 import { GitGraphRow } from './git-graph-row'
+import { GitGraphUpstreamStatus } from './git-graph-upstream-status'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { editorTabWorkspace } from '@/store/slices/editor/tabs/workspace-editor-files'
@@ -131,6 +132,17 @@ export function GitGraphTab({ worktreeId, tabId }: { worktreeId: string; tabId: 
           supported={gitGraphFilterSupported(result)}
           onChange={history.changeFilter}
         />
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1">
+          <GitGraphUpstreamStatus
+            worktreeId={worktreeId}
+            scope={scope}
+            branchName={
+              result?.currentRef && result.currentRef.category !== 'commits'
+                ? result.currentRef.name
+                : undefined
+            }
+          />
+        </div>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

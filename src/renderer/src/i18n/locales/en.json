@@ -35802,7 +35802,22 @@
     "branchName": "Branch name",
     "invalidBranchName": "This branch name is invalid. Choose a different name.",
     "createBranchFailed": "Orca couldn't create the branch. Check this repository in a terminal, then try again.",
-    "openDiff": "Open diff"
+    "openDiff": "Open diff",
+    "upstream": {
+      "publish": "Publish branch",
+      "noUpstream": "This branch has no remote branch yet",
+      "ahead": "{{n}} commits to push. Click to push.",
+      "aheadDiverged": "{{n}} commits to push. Pull the remote commits first.",
+      "nothingToPush": "No commits to push",
+      "behind": "{{n}} remote commits not pulled yet. Click to pull.",
+      "nothingToPull": "No remote commits to pull",
+      "rebased": "Your branch was rebased; force push from Source Control instead of pulling.",
+      "upToDate": "Up to date",
+      "fetch": "Fetch",
+      "fetchedAgo": "Fetched {{age}}",
+      "fetchTooltip": "Fetch from remote. Auto-fetches every 5 minutes.",
+      "fetchTooltipAt": "Fetch from remote (last {{time}}). Auto-fetches every 5 minutes."
+    }
   },
   "macosUpdateRequirement": {
     "title": "Orca updates now need macOS {{macos}}",

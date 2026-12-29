@@ -35769,7 +35769,22 @@
     "branchName": "分支名稱",
     "invalidBranchName": "此分支名稱無效。請選擇其他名稱。",
     "createBranchFailed": "Orca 無法建立分支。請在終端機中檢查此存放庫，然後重試。",
-    "openDiff": "開啟差異"
+    "openDiff": "開啟差異",
+    "upstream": {
+      "publish": "發佈分支",
+      "noUpstream": "目前分支還沒有遠端分支",
+      "ahead": "{{n}} 個提交待推送，點擊推送",
+      "aheadDiverged": "{{n}} 個提交待推送，需先拉取遠端提交",
+      "nothingToPush": "沒有待推送的提交",
+      "behind": "遠端有 {{n}} 個新提交未拉取，點擊拉取",
+      "nothingToPull": "遠端沒有新提交",
+      "rebased": "本機分支已變基，請在原始碼管理中強制推送，不要拉取",
+      "upToDate": "已同步",
+      "fetch": "擷取",
+      "fetchedAgo": "{{age}}擷取",
+      "fetchTooltip": "從遠端擷取，每 5 分鐘自動擷取一次",
+      "fetchTooltipAt": "從遠端擷取（上次 {{time}}），每 5 分鐘自動擷取一次"
+    }
   },
   "speechModelUpdate": {
     "update": "更新",

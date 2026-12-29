@@ -31506,7 +31506,22 @@
     "branchName": "分支名称",
     "invalidBranchName": "此分支名称无效。请选择其他名称",
     "createBranchFailed": "Orca 无法创建分支。请在终端中检查此仓库，然后重试",
-    "openDiff": "打开差异"
+    "openDiff": "打开差异",
+    "upstream": {
+      "publish": "发布分支",
+      "noUpstream": "当前分支还没有远端分支",
+      "ahead": "{{n}} 个提交待推送，点击推送",
+      "aheadDiverged": "{{n}} 个提交待推送，需先拉取远端提交",
+      "nothingToPush": "没有待推送的提交",
+      "behind": "远端有 {{n}} 个新提交未拉取，点击拉取",
+      "nothingToPull": "远端没有新提交",
+      "rebased": "本地分支已变基，请在源代码管理中强制推送，不要拉取",
+      "upToDate": "已同步",
+      "fetch": "获取",
+      "fetchedAgo": "{{age}}获取",
+      "fetchTooltip": "从远端获取，每 5 分钟自动获取一次",
+      "fetchTooltipAt": "从远端获取（上次 {{time}}），每 5 分钟自动获取一次"
+    }
   },
   "bots": {
     "connectorBrowser": {
